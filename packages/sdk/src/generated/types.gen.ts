@@ -140,7 +140,7 @@ export type CreateWorkflowRun = {
      * `Nullable` placeholder is NULL; any other omitted placeholder fails the run.
      */
     parameters?: {
-        [key: string]: WorkflowRunParameterValue;
+        [key: string]: QueryParameterValue;
     };
 };
 
@@ -403,6 +403,11 @@ export type QueryFormatResponse = {
     formatted: string;
 };
 
+/**
+ * A string, number, or boolean. Send arrays, maps, and values that do not fit a JSON number as strings in the type's text form, such as ['a','b'].
+ */
+export type QueryParameterValue = string | number | boolean;
+
 export type QueryResponse = {
     meta: Array<QueryResponseColumnMeta>;
     data: Array<unknown>;
@@ -599,7 +604,7 @@ export type SplCommandCapability = {
     syntax: string;
 };
 
-export type SplCommandPosition = 'first_stage' | 'pipeline';
+export type SplCommandPosition = 'first_stage' | 'last_stage' | 'pipeline';
 
 export type SplFieldArgument = 'none' | 'optional' | 'required';
 
@@ -625,6 +630,10 @@ export type SplFunctionCapability = {
     syntax: string;
     field_argument: SplFieldArgument;
     arity?: number | null;
+    /**
+     * Aggregate functions list their accepting commands. Eval functions share expression syntax.
+     */
+    commands?: Array<string>;
 };
 
 export type SplFunctionKind = 'aggregate' | 'eval';
@@ -789,6 +798,7 @@ export type WorkflowLog = {
     status_code?: number | null;
     error_code?: string | null;
     error_message?: string | null;
+    error_hint?: string | null;
     duration_ms?: number | null;
     match_count?: number | null;
     read_rows?: number | null;
@@ -829,12 +839,26 @@ export type WorkflowRun = {
     parameters: {
         [key: string]: string;
     };
+    error?: null | WorkflowRunError;
 };
 
 /**
- * A string, number, or boolean. Send arrays, maps, and values that do not fit a JSON number as strings in the type's text form, such as ['a','b'].
+ * The error that ended a run's evaluation.
  */
-export type WorkflowRunParameterValue = string | number | boolean;
+export type WorkflowRunError = {
+    /**
+     * Stable code, for example `query_failed`.
+     */
+    code: string;
+    /**
+     * The database error when the query failed. Null for other codes.
+     */
+    message?: string | null;
+    /**
+     * How to fix the query, when the error has a known fix.
+     */
+    hint?: string | null;
+};
 
 export type WorkflowRunSource = 'manual';
 
@@ -1391,6 +1415,14 @@ export type QueryRunData = {
          * are reported in the body and clients must consume the complete stream.
          */
         format?: string | null;
+        /**
+         * Values for the SQL's `{name:Type}` placeholders, keyed by name. Only read
+         * queries and INSERT ... SELECT accept parameters. RawTree parses each value
+         * as the placeholder's type; an omitted `Nullable` placeholder is NULL.
+         */
+        parameters?: {
+            [key: string]: QueryParameterValue;
+        };
     };
     path?: never;
     query?: {
