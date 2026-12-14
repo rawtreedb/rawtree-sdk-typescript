@@ -2,7 +2,7 @@
 
 import { client } from './client.gen.js';
 import { buildClientParams, type Client, type ClientMeta, type Options as Options2, type RequestResult, type TDataShape } from './client/index.js';
-import type { ActorType, ApiKeysCreateErrors, ApiKeysCreateResponses, ApiKeysDeleteErrors, ApiKeysDeleteResponses, ApiKeysListErrors, ApiKeysListResponses, Category, ClustersListErrors, ClustersListResponses, CreateWorkflowRun, DatabasesCreateErrors, DatabasesCreateResponses, DatabasesDeleteErrors, DatabasesDeleteResponses, DatabasesListErrors, DatabasesListResponses, DatabasesVerifyS3AccessErrors, DatabasesVerifyS3AccessResponses, FeedbackSubmitErrors, FeedbackSubmitResponses, HandlersCreateErrors, HandlersCreateResponses, HandlersInvokeErrors, HandlersInvokeResponses, HandlersListErrors, HandlersListResponses, HealthCheckErrors, HealthCheckResponses, HttpSinkSettingsInput, LogsListErrors, LogsListResponses, OrganizationsListErrors, OrganizationsListResponses, PermissionLevel, PrincipalType, QueryFormatErrors, QueryFormatResponses, QueryRunErrors, QueryRunReadOnlyErrors, QueryRunReadOnlyResponses, QueryRunResponses, S3StorageInput, SinkInput, SinkType, SlackSinkSettingsInput, SlackSinkSettingsPatch, SplCapabilitiesResponses, SplSearchErrors, SplSearchResponses, TablesCreateErrors, TablesCreateResponses, TablesDeleteErrors, TablesDeleteResponses, TablesDescribeErrors, TablesDescribeResponses, TableSettingValue, TableSinkSettings, TableSinkSettingsPatch, TablesInsertErrors, TablesInsertResponses, TablesListErrors, TablesListResponses, TablesSettingsGetResponses, TablesSettingsUpdateResponses, TablesUpdateErrors, TablesUpdateResponses, UpdateWorkflowQuery, UpdateWorkflowSchedule, WorkflowQuery, WorkflowSchedule, WorkflowsCreateErrors, WorkflowsCreateResponses, WorkflowsDeleteErrors, WorkflowsDeleteResponses, WorkflowsGetErrors, WorkflowsGetResponses, WorkflowsListErrors, WorkflowsListResponses, WorkflowsLogsListErrors, WorkflowsLogsListResponses, WorkflowsRunsCancelErrors, WorkflowsRunsCancelResponses, WorkflowsRunsCreateErrors, WorkflowsRunsCreateResponses, WorkflowsRunsListErrors, WorkflowsRunsListResponses, WorkflowsSinksCreateErrors, WorkflowsSinksCreateResponses, WorkflowsSinksDeleteErrors, WorkflowsSinksDeleteResponses, WorkflowsSinksUpdateErrors, WorkflowsSinksUpdateResponses, WorkflowsUpdateErrors, WorkflowsUpdateResponses } from './types.gen.js';
+import type { ActorType, ApiKeysCreateErrors, ApiKeysCreateResponses, ApiKeysDeleteErrors, ApiKeysDeleteResponses, ApiKeysListErrors, ApiKeysListResponses, AuthLoginMethodsErrors, AuthLoginMethodsResponses, AuthSsoCallbackErrors, AuthSsoStartErrors, Category, ClustersListErrors, ClustersListResponses, ConnectorDestinationRequest, ConnectorsAwsIamPoliciesGetErrors, ConnectorsAwsIamPoliciesGetResponses, ConnectorsAwsIamPoliciesRenderErrors, ConnectorsAwsIamPoliciesRenderResponses, ConnectorsCreateErrors, ConnectorsCreateResponses, ConnectorsDeleteErrors, ConnectorsDeleteResponses, ConnectorsGetErrors, ConnectorsGetResponses, ConnectorsListErrors, ConnectorsListResponses, ConnectorStatus, ConnectorsUpdateErrors, ConnectorsUpdateResponses, ConnectorType, CreateWorkflowRun, DatabasesCreateErrors, DatabasesCreateResponses, DatabasesDeleteErrors, DatabasesDeleteResponses, DatabasesListErrors, DatabasesListResponses, DatabasesVerifyS3AccessErrors, DatabasesVerifyS3AccessResponses, FeedbackSubmitErrors, FeedbackSubmitResponses, HandlersCreateErrors, HandlersCreateResponses, HandlersInvokeErrors, HandlersInvokeResponses, HandlersListErrors, HandlersListResponses, HealthCheckErrors, HealthCheckResponses, HttpSinkSettingsInput, LogsListErrors, LogsListResponses, OrganizationsListErrors, OrganizationsListResponses, PermissionLevel, PrincipalType, QueryFormatErrors, QueryFormatResponses, QueryParameterValue, QueryRunErrors, QueryRunReadOnlyErrors, QueryRunReadOnlyResponses, QueryRunResponses, S3StorageInput, SinkInput, SinkType, SlackSinkSettingsInput, SlackSinkSettingsPatch, SplCapabilitiesResponses, SplSearchErrors, SplSearchResponses, TablesCreateErrors, TablesCreateResponses, TablesDeleteErrors, TablesDeleteResponses, TablesDescribeErrors, TablesDescribeResponses, TableSettingValue, TableSinkSettings, TableSinkSettingsPatch, TablesInsertErrors, TablesInsertResponses, TablesListErrors, TablesListResponses, TablesSettingsGetResponses, TablesSettingsUpdateResponses, TablesUpdateErrors, TablesUpdateResponses, UpdateWorkflowQuery, UpdateWorkflowSchedule, WorkflowQuery, WorkflowSchedule, WorkflowsCreateErrors, WorkflowsCreateResponses, WorkflowsDeleteErrors, WorkflowsDeleteResponses, WorkflowsGetErrors, WorkflowsGetResponses, WorkflowsListErrors, WorkflowsListResponses, WorkflowsLogsListErrors, WorkflowsLogsListResponses, WorkflowsRunsCancelErrors, WorkflowsRunsCancelResponses, WorkflowsRunsCreateErrors, WorkflowsRunsCreateResponses, WorkflowsRunsListErrors, WorkflowsRunsListResponses, WorkflowsSinksCreateErrors, WorkflowsSinksCreateResponses, WorkflowsSinksDeleteErrors, WorkflowsSinksDeleteResponses, WorkflowsSinksUpdateErrors, WorkflowsSinksUpdateResponses, WorkflowsUpdateErrors, WorkflowsUpdateResponses } from './types.gen.js';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -176,6 +176,75 @@ export class ApiKeys extends HeyApiClient {
     }
 }
 
+export class Sso extends HeyApiClient {
+    public callback<ThrowOnError extends boolean = true>(parameters?: {
+        code?: string;
+        state?: string;
+        error?: string;
+        error_description?: string;
+    }, options?: Options<never, ThrowOnError>): RequestResult<unknown, AuthSsoCallbackErrors, ThrowOnError, 'data'> {
+        const params = buildClientParams([parameters], [{ args: [
+                    { in: 'query', key: 'code' },
+                    { in: 'query', key: 'state' },
+                    { in: 'query', key: 'error' },
+                    { in: 'query', key: 'error_description' }
+                ] }]);
+        return (options?.client ?? this.client).get<unknown, AuthSsoCallbackErrors, ThrowOnError, 'data'>({
+            responseStyle: 'data',
+            url: '/v1/auth/sso/callback',
+            ...options,
+            ...params
+        });
+    }
+    
+    public start<ThrowOnError extends boolean = true>(parameters: {
+        email: string;
+        redirect_to?: string;
+        organization_invite_token?: string;
+        signup_context?: string;
+    }, options?: Options<never, ThrowOnError>): RequestResult<unknown, AuthSsoStartErrors, ThrowOnError, 'data'> {
+        const params = buildClientParams([parameters], [{ args: [
+                    { in: 'query', key: 'email' },
+                    { in: 'query', key: 'redirect_to' },
+                    { in: 'query', key: 'organization_invite_token' },
+                    { in: 'query', key: 'signup_context' }
+                ] }]);
+        return (options?.client ?? this.client).get<unknown, AuthSsoStartErrors, ThrowOnError, 'data'>({
+            responseStyle: 'data',
+            url: '/v1/auth/sso/start',
+            ...options,
+            ...params
+        });
+    }
+}
+
+export class Auth extends HeyApiClient {
+    /**
+     * Discover sign-in methods for an email address
+     */
+    public loginMethods<ThrowOnError extends boolean = true>(parameters: {
+        email: string;
+    }, options?: Options<never, ThrowOnError>): RequestResult<AuthLoginMethodsResponses, AuthLoginMethodsErrors, ThrowOnError, 'data'> {
+        const params = buildClientParams([parameters], [{ args: [{ in: 'body', key: 'email' }] }]);
+        return (options?.client ?? this.client).post<AuthLoginMethodsResponses, AuthLoginMethodsErrors, ThrowOnError, 'data'>({
+            responseStyle: 'data',
+            url: '/v1/auth/login-methods',
+            ...options,
+            ...params,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options?.headers,
+                ...params.headers
+            }
+        });
+    }
+    
+    private _sso?: Sso;
+    get sso(): Sso {
+        return this._sso ??= new Sso({ client: this.client });
+    }
+}
+
 export class Clusters extends HeyApiClient {
     /**
      * List permanent clusters and their current status
@@ -205,6 +274,259 @@ export class Clusters extends HeyApiClient {
             url: '/v1/clusters',
             ...options
         });
+    }
+}
+
+export class AwsIamPolicies extends HeyApiClient {
+    /**
+     * Get the AWS IAM policies an S3 connector will need
+     *
+     * Renders the IAM role's trust and access policies before the connector exists, so the role can be set up and tested first.
+     */
+    public render<ThrowOnError extends boolean = true>(parameters: {
+        bucket_uri: string;
+    }, options?: Options<never, ThrowOnError>): RequestResult<ConnectorsAwsIamPoliciesRenderResponses, ConnectorsAwsIamPoliciesRenderErrors, ThrowOnError, 'data'> {
+        const params = buildClientParams([parameters], [{ args: [{ in: 'body', key: 'bucket_uri' }] }]);
+        return (options?.client ?? this.client).post<ConnectorsAwsIamPoliciesRenderResponses, ConnectorsAwsIamPoliciesRenderErrors, ThrowOnError, 'data'>({
+            responseStyle: 'data',
+            security: [
+                {
+                    key: 'apiKeyAuth',
+                    scheme: 'bearer',
+                    type: 'http'
+                },
+                {
+                    key: 'bearerAuth',
+                    scheme: 'bearer',
+                    type: 'http'
+                },
+                {
+                    key: 'oauth2',
+                    scheme: 'bearer',
+                    type: 'http'
+                }
+            ],
+            url: '/v1/connectors/s3/aws-iam-policies',
+            ...options,
+            ...params,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options?.headers,
+                ...params.headers
+            }
+        });
+    }
+    
+    /**
+     * Get the AWS IAM policies an S3 connector needs
+     */
+    public get<ThrowOnError extends boolean = true>(parameters: {
+        connector_id: string;
+    }, options?: Options<never, ThrowOnError>): RequestResult<ConnectorsAwsIamPoliciesGetResponses, ConnectorsAwsIamPoliciesGetErrors, ThrowOnError, 'data'> {
+        const params = buildClientParams([parameters], [{ args: [{ in: 'path', key: 'connector_id' }] }]);
+        return (options?.client ?? this.client).get<ConnectorsAwsIamPoliciesGetResponses, ConnectorsAwsIamPoliciesGetErrors, ThrowOnError, 'data'>({
+            responseStyle: 'data',
+            security: [
+                {
+                    key: 'apiKeyAuth',
+                    scheme: 'bearer',
+                    type: 'http'
+                },
+                {
+                    key: 'bearerAuth',
+                    scheme: 'bearer',
+                    type: 'http'
+                },
+                {
+                    key: 'oauth2',
+                    scheme: 'bearer',
+                    type: 'http'
+                }
+            ],
+            url: '/v1/connectors/{connector_id}/aws-iam-policies',
+            ...options,
+            ...params
+        });
+    }
+}
+
+export class Connectors extends HeyApiClient {
+    public list<ThrowOnError extends boolean = true>(options?: Options<never, ThrowOnError>): RequestResult<ConnectorsListResponses, ConnectorsListErrors, ThrowOnError, 'data'> {
+        return (options?.client ?? this.client).get<ConnectorsListResponses, ConnectorsListErrors, ThrowOnError, 'data'>({
+            responseStyle: 'data',
+            security: [
+                {
+                    key: 'apiKeyAuth',
+                    scheme: 'bearer',
+                    type: 'http'
+                },
+                {
+                    key: 'bearerAuth',
+                    scheme: 'bearer',
+                    type: 'http'
+                },
+                {
+                    key: 'oauth2',
+                    scheme: 'bearer',
+                    type: 'http'
+                }
+            ],
+            url: '/v1/connectors',
+            ...options
+        });
+    }
+    
+    public create<ThrowOnError extends boolean = true>(parameters: {
+        name: string;
+        type: ConnectorType;
+        destinations: Array<ConnectorDestinationRequest>;
+        settings: {
+            [key: string]: unknown;
+        };
+    }, options?: Options<never, ThrowOnError>): RequestResult<ConnectorsCreateResponses, ConnectorsCreateErrors, ThrowOnError, 'data'> {
+        const params = buildClientParams([parameters], [{ args: [
+                    { in: 'body', key: 'name' },
+                    { in: 'body', key: 'type' },
+                    { in: 'body', key: 'destinations' },
+                    { in: 'body', key: 'settings' }
+                ] }]);
+        return (options?.client ?? this.client).post<ConnectorsCreateResponses, ConnectorsCreateErrors, ThrowOnError, 'data'>({
+            responseStyle: 'data',
+            security: [
+                {
+                    key: 'apiKeyAuth',
+                    scheme: 'bearer',
+                    type: 'http'
+                },
+                {
+                    key: 'bearerAuth',
+                    scheme: 'bearer',
+                    type: 'http'
+                },
+                {
+                    key: 'oauth2',
+                    scheme: 'bearer',
+                    type: 'http'
+                }
+            ],
+            url: '/v1/connectors',
+            ...options,
+            ...params,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options?.headers,
+                ...params.headers
+            }
+        });
+    }
+    
+    public delete<ThrowOnError extends boolean = true>(parameters: {
+        connector_id: string;
+    }, options?: Options<never, ThrowOnError>): RequestResult<ConnectorsDeleteResponses, ConnectorsDeleteErrors, ThrowOnError, 'data'> {
+        const params = buildClientParams([parameters], [{ args: [{ in: 'path', key: 'connector_id' }] }]);
+        return (options?.client ?? this.client).delete<ConnectorsDeleteResponses, ConnectorsDeleteErrors, ThrowOnError, 'data'>({
+            responseStyle: 'data',
+            security: [
+                {
+                    key: 'apiKeyAuth',
+                    scheme: 'bearer',
+                    type: 'http'
+                },
+                {
+                    key: 'bearerAuth',
+                    scheme: 'bearer',
+                    type: 'http'
+                },
+                {
+                    key: 'oauth2',
+                    scheme: 'bearer',
+                    type: 'http'
+                }
+            ],
+            url: '/v1/connectors/{connector_id}',
+            ...options,
+            ...params
+        });
+    }
+    
+    public get<ThrowOnError extends boolean = true>(parameters: {
+        connector_id: string;
+    }, options?: Options<never, ThrowOnError>): RequestResult<ConnectorsGetResponses, ConnectorsGetErrors, ThrowOnError, 'data'> {
+        const params = buildClientParams([parameters], [{ args: [{ in: 'path', key: 'connector_id' }] }]);
+        return (options?.client ?? this.client).get<ConnectorsGetResponses, ConnectorsGetErrors, ThrowOnError, 'data'>({
+            responseStyle: 'data',
+            security: [
+                {
+                    key: 'apiKeyAuth',
+                    scheme: 'bearer',
+                    type: 'http'
+                },
+                {
+                    key: 'bearerAuth',
+                    scheme: 'bearer',
+                    type: 'http'
+                },
+                {
+                    key: 'oauth2',
+                    scheme: 'bearer',
+                    type: 'http'
+                }
+            ],
+            url: '/v1/connectors/{connector_id}',
+            ...options,
+            ...params
+        });
+    }
+    
+    public update<ThrowOnError extends boolean = true>(parameters: {
+        connector_id: string;
+        name?: string | null;
+        destinations?: Array<ConnectorDestinationRequest> | null;
+        settings?: {
+            [key: string]: unknown;
+        } | null;
+        status?: null | ConnectorStatus;
+    }, options?: Options<never, ThrowOnError>): RequestResult<ConnectorsUpdateResponses, ConnectorsUpdateErrors, ThrowOnError, 'data'> {
+        const params = buildClientParams([parameters], [{ args: [
+                    { in: 'path', key: 'connector_id' },
+                    { in: 'body', key: 'name' },
+                    { in: 'body', key: 'destinations' },
+                    { in: 'body', key: 'settings' },
+                    { in: 'body', key: 'status' }
+                ] }]);
+        return (options?.client ?? this.client).patch<ConnectorsUpdateResponses, ConnectorsUpdateErrors, ThrowOnError, 'data'>({
+            responseStyle: 'data',
+            security: [
+                {
+                    key: 'apiKeyAuth',
+                    scheme: 'bearer',
+                    type: 'http'
+                },
+                {
+                    key: 'bearerAuth',
+                    scheme: 'bearer',
+                    type: 'http'
+                },
+                {
+                    key: 'oauth2',
+                    scheme: 'bearer',
+                    type: 'http'
+                }
+            ],
+            url: '/v1/connectors/{connector_id}',
+            ...options,
+            ...params,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options?.headers,
+                ...params.headers
+            }
+        });
+    }
+    
+    private _awsIamPolicies?: AwsIamPolicies;
+    get awsIamPolicies(): AwsIamPolicies {
+        return this._awsIamPolicies ??= new AwsIamPolicies({ client: this.client });
     }
 }
 
@@ -600,21 +922,26 @@ export class Query extends HeyApiClient {
     /**
      * Execute a read-only SQL query passed as URL parameters
      *
-     * Runs SELECT, WITH, EXPLAIN, and DESCRIBE queries with the same parameters, formats, and responses as `POST /v1/query`. Statements that create, change, or remove data or configuration (including `SELECT ... CACHE INTO`) are rejected; send them with `POST /v1/query`. The SQL is part of the URL, so proxies and access logs may record it; use `POST /v1/query` for queries with sensitive literals.
+     * Runs SELECT, WITH, EXPLAIN, and DESCRIBE queries with the same parameters, formats, and responses as `POST /v1/query`. Every other URL parameter except `organization`, `cluster`, and `database` sets the SQL's `{name:Type}` placeholder of that name, with or without the `param_` prefix: `n=21` and `param_n=21` both set `{n:UInt32}`. Use the prefix for placeholders named like a request or scope parameter, such as `param_format`. Statements that create, change, or remove data or configuration (including `SELECT ... CACHE INTO`) are rejected; send them with `POST /v1/query`. The SQL is part of the URL, so proxies and access logs may record it; use `POST /v1/query` for queries with sensitive literals.
      */
     public runReadOnly<ThrowOnError extends boolean = true>(parameters: {
         sql: string;
         query_id?: string;
         format?: string;
         database?: string;
+        parameters?: {
+            [key: string]: QueryParameterValue;
+        };
     }, options?: Options<never, ThrowOnError>): RequestResult<QueryRunReadOnlyResponses, QueryRunReadOnlyErrors, ThrowOnError, 'data'> {
         const params = buildClientParams([parameters], [{ args: [
                     { in: 'query', key: 'sql' },
                     { in: 'query', key: 'query_id' },
                     { in: 'query', key: 'format' },
-                    { in: 'query', key: 'database' }
+                    { in: 'query', key: 'database' },
+                    { in: 'query', key: 'parameters' }
                 ] }]);
         return (options?.client ?? this.client).get<QueryRunReadOnlyResponses, QueryRunReadOnlyErrors, ThrowOnError, 'data'>({
+            querySerializer: { parameters: { parameters: { object: { style: 'form' } } } },
             responseStyle: 'data',
             security: [{
                     key: 'apiKeyAuth',
@@ -634,19 +961,23 @@ export class Query extends HeyApiClient {
     /**
      * Execute SQL query and return results in the requested ClickHouse format
      *
-     * Accepts read-only queries, `TRUNCATE TABLE [IF EXISTS] [database.]<table> [SYNC]` to remove all rows while preserving table configuration (requires write permission and always waits for replicas), `ALTER TABLE [database.]<table> MODIFY ORDER BY (...)` to change a table sorting key, `ALTER TABLE [database.]<table> MODIFY TTL <expression> [DELETE [WHERE <condition>]]` to set or replace row retention, `ALTER TABLE [database.]<table> MODIFY SETTING name = value, ...` and `RESET SETTING name, ...` to configure engine-supported table settings, `ALTER TABLE [database.]<table> ADD PROJECTION [IF NOT EXISTS] <name> (SELECT ...)`, `MATERIALIZE PROJECTION [IF EXISTS] <name>`, `CLEAR PROJECTION [IF EXISTS] <name>`, and `DROP PROJECTION [IF EXISTS] <name>` to manage projections, `ADD INDEX [IF NOT EXISTS] <name> <expression> TYPE <type> [GRANULARITY <n>]`, `MATERIALIZE INDEX [IF EXISTS] <name>`, `CLEAR INDEX [IF EXISTS] <name>`, and `DROP INDEX [IF EXISTS] <name>` to manage indexes (including text indexes), `ALTER TABLE [database.]<table> MATERIALIZE PRIMARY KEY` to re-sort existing parts by the columns most often used in query filters, `KILL MUTATION WHERE table = '<table>' [AND mutation_id = '<id>']` to stop a running projection, index, or primary key materialization or clear in the selected database, `INSERT INTO [database.]<table> [(columns)] SELECT ...` to materialize query results into an existing table, `INSERT INTO FUNCTION s3(...) SELECT ...` to export query results to S3, and `CREATE TABLE [IF NOT EXISTS] [database.]<table> ENGINE = ReplicatedRawMergeTree [ORDER BY (...)] [TTL <expression> [DELETE [WHERE <condition>]]] [SETTINGS name = value, ...]` to create a table in the selected user database. ALTER and KILL MUTATION require the same authorization as updating table configuration, and CREATE TABLE the same as creating a table. Unsupported CREATE TABLE statements are rejected with a supported query in the hint. INSERT requires read and write permission, rejects url()/urlCluster() sources, and reports `statistics.written_rows`. Organization administrators and admin API keys may also CREATE ROLE, DROP ROLE [IF EXISTS], and GRANT SELECT or INSERT on explicitly qualified tables to existing roles; these operations apply to the selected cluster. Administrators may CREATE NAMED COLLECTION [IF NOT EXISTS] <name> [ON CLUSTER default] AS key = literal [NOT OVERRIDABLE | OVERRIDABLE], ... . Only string, numeric, and boolean literals are supported. ON CLUSTER default is passed through with native database semantics; distributed DDL exposes collection values in system.distributed_ddl_queue. Collection use permissions are managed separately; ALTER and DROP NAMED COLLECTION are unsupported. Other DCL and delegation options are not accepted. Administrators may manage WORKLOAD and RESOURCE definitions with CREATE, CREATE OR REPLACE, and DROP; ON CLUSTER default is optional and must be omitted with Keeper-backed workload storage. Reads and INSERT SELECT can select a workload using SQL SETTINGS workload = 'interactive'. Administrators may use CREATE SETTINGS PROFILE (including OR REPLACE) and DROP SETTINGS PROFILE for workload and use_concurrency_control, optionally READONLY or CONST, assigned to explicit existing database roles; arbitrary settings, users, and inheritance are unsupported. Organization members and admin API keys may CREATE MASKING POLICY and DROP MASKING POLICY on a table in the selected database. UPDATE assigns masked values, WHERE selects rows, and TO names existing database roles. Administrators may CREATE ROW POLICY (including OR REPLACE) and DROP ROW POLICY on one table in the selected user database, with a SELECT filter assigned to explicit existing roles. Only ON CLUSTER default is supported and requires an explicitly qualified database.table target. Row policies filter reads for their target roles; they do not constrain writes or guarantee restrictions on untargeted readers.
+     * Accepts read-only queries, scoped row changes with `DELETE FROM … WHERE`, `ALTER TABLE … DELETE WHERE`, and `ALTER TABLE … UPDATE … WHERE` (requires admin or read_write permission and waits for replicas), `TRUNCATE TABLE [IF EXISTS] [database.]<table> [SYNC]` to remove all rows while preserving table configuration (requires write permission and always waits for replicas), `ALTER TABLE [database.]<table> MODIFY ORDER BY (...)` to change a table sorting key, `ALTER TABLE [database.]<table> MODIFY TTL <expression> [DELETE [WHERE <condition>]]` to set or replace row retention, `ALTER TABLE [database.]<table> MODIFY SETTING name = value, ...` and `RESET SETTING name, ...` to configure engine-supported table settings, `ALTER TABLE [database.]<table> ADD PROJECTION [IF NOT EXISTS] <name> (SELECT ...)`, `MATERIALIZE PROJECTION [IF EXISTS] <name>`, `CLEAR PROJECTION [IF EXISTS] <name>`, and `DROP PROJECTION [IF EXISTS] <name>` to manage projections, `ADD INDEX [IF NOT EXISTS] <name> <expression> TYPE <type> [GRANULARITY <n>]`, `MATERIALIZE INDEX [IF EXISTS] <name>`, `CLEAR INDEX [IF EXISTS] <name>`, and `DROP INDEX [IF EXISTS] <name>` to manage indexes (including text indexes), `ALTER TABLE [database.]<table> MATERIALIZE PRIMARY KEY` to re-sort existing parts by the columns most often used in query filters, `KILL MUTATION WHERE table = '<table>' [AND mutation_id = '<id>']` to stop matching pending mutations in the selected database, including row updates and deletes when the executing identity has the required privileges, `INSERT INTO [database.]<table> [(columns)] SELECT ...` to materialize query results into an existing table, `INSERT INTO FUNCTION s3(...) SELECT ...` to export query results to S3, and `CREATE TABLE [IF NOT EXISTS] [database.]<table> ENGINE = ReplicatedRawMergeTree [ORDER BY (...)] [TTL <expression> [DELETE [WHERE <condition>]]] [SETTINGS name = value, ...]` to create a table in the selected user database. Table configuration ALTER and KILL MUTATION require the same authorization as updating table configuration, and CREATE TABLE the same as creating a table. CREATE MATERIALIZED VIEW accepts an AS SELECT source with either ENGINE = ReplicatedRawMergeTree [ORDER BY <expression>] or TO <table> in the selected user database. Creating a view requires table-creation permission. Databases with custom S3 storage require an existing TO target. Unsupported CREATE TABLE statements are rejected with a supported query in the hint. INSERT requires read and write permission, rejects url()/urlCluster() sources, and reports `statistics.written_rows`. Organization members and admin API keys may also CREATE ROLE, DROP ROLE [IF EXISTS], and GRANT SELECT or INSERT on explicitly qualified tables to existing roles; these operations apply to the selected cluster. Administrators may CREATE NAMED COLLECTION [IF NOT EXISTS] <name> [ON CLUSTER default] AS key = literal [NOT OVERRIDABLE | OVERRIDABLE], ... . Only string, numeric, and boolean literals are supported. ON CLUSTER default is passed through with native database semantics; distributed DDL exposes collection values in system.distributed_ddl_queue. Collection use permissions are managed separately; ALTER and DROP NAMED COLLECTION are unsupported. Other DCL and delegation options are not accepted. Administrators may manage WORKLOAD and RESOURCE definitions with CREATE, CREATE OR REPLACE, and DROP; ON CLUSTER default is optional and must be omitted with Keeper-backed workload storage. Reads and INSERT SELECT can select a workload using SQL SETTINGS workload = 'interactive'. Administrators may use CREATE SETTINGS PROFILE (including OR REPLACE) and DROP SETTINGS PROFILE for workload and use_concurrency_control, optionally READONLY or CONST, assigned to explicit existing database roles; arbitrary settings, users, and inheritance are unsupported. Organization members and admin API keys may CREATE MASKING POLICY and DROP MASKING POLICY on a table in the selected database. UPDATE assigns masked values, WHERE selects rows, and TO names existing database roles. Administrators may CREATE ROW POLICY (including OR REPLACE) and DROP ROW POLICY on one table in the selected user database, with a SELECT filter assigned to explicit existing roles. Only ON CLUSTER default is supported and requires an explicitly qualified database.table target. Row policies filter reads for their target roles; they do not constrain writes or guarantee restrictions on untargeted readers.
      */
     public run<ThrowOnError extends boolean = true>(parameters: {
         database?: string;
         sql: string;
         query_id?: string | null;
         format?: string | null;
+        parameters?: {
+            [key: string]: QueryParameterValue;
+        };
     }, options?: Options<never, ThrowOnError>): RequestResult<QueryRunResponses, QueryRunErrors, ThrowOnError, 'data'> {
         const params = buildClientParams([parameters], [{ args: [
                     { in: 'query', key: 'database' },
                     { in: 'body', key: 'sql' },
                     { in: 'body', key: 'query_id' },
-                    { in: 'body', key: 'format' }
+                    { in: 'body', key: 'format' },
+                    { in: 'body', key: 'parameters' }
                 ] }]);
         return (options?.client ?? this.client).post<QueryRunResponses, QueryRunErrors, ThrowOnError, 'data'>({
             responseStyle: 'data',
@@ -727,6 +1058,8 @@ export class Spl extends HeyApiClient {
         latest?: string | null;
         include_field_statistics?: boolean;
         stream_progress?: boolean;
+        allow_lookup_write?: boolean;
+        retain_results?: boolean;
     }, options?: Options<never, ThrowOnError>): RequestResult<SplSearchResponses, SplSearchErrors, ThrowOnError, 'data'> {
         const params = buildClientParams([parameters], [{ args: [
                     { in: 'body', key: 'spl' },
@@ -734,7 +1067,9 @@ export class Spl extends HeyApiClient {
                     { in: 'body', key: 'earliest' },
                     { in: 'body', key: 'latest' },
                     { in: 'body', key: 'include_field_statistics' },
-                    { in: 'body', key: 'stream_progress' }
+                    { in: 'body', key: 'stream_progress' },
+                    { in: 'body', key: 'allow_lookup_write' },
+                    { in: 'body', key: 'retain_results' }
                 ] }]);
         return (options?.client ?? this.client).post<SplSearchResponses, SplSearchErrors, ThrowOnError, 'data'>({
             responseStyle: 'data',
@@ -986,6 +1321,7 @@ export class Tables extends HeyApiClient {
      * Insert data into a table (auto-creates table if needed). URL imports wait for completion and return JSON.
      */
     public insert<ThrowOnError extends boolean = true>(parameters: {
+        'Content-Encoding'?: string;
         table: string;
         url?: string;
         transform?: string;
@@ -1001,6 +1337,7 @@ export class Tables extends HeyApiClient {
         }>;
     }, options?: Options<never, ThrowOnError>): RequestResult<TablesInsertResponses, TablesInsertErrors, ThrowOnError, 'data'> {
         const params = buildClientParams([parameters], [{ args: [
+                    { in: 'headers', key: 'Content-Encoding' },
                     { in: 'path', key: 'table' },
                     { in: 'query', key: 'url' },
                     { in: 'query', key: 'transform' },
@@ -1582,9 +1919,19 @@ export class RawTreeApi extends HeyApiClient {
         return this._apiKeys ??= new ApiKeys({ client: this.client });
     }
     
+    private _auth?: Auth;
+    get auth(): Auth {
+        return this._auth ??= new Auth({ client: this.client });
+    }
+    
     private _clusters?: Clusters;
     get clusters(): Clusters {
         return this._clusters ??= new Clusters({ client: this.client });
+    }
+    
+    private _connectors?: Connectors;
+    get connectors(): Connectors {
+        return this._connectors ??= new Connectors({ client: this.client });
     }
     
     private _databases?: Databases;
