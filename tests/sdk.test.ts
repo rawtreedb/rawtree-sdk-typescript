@@ -28,6 +28,29 @@ describe("RawTree", () => {
     expect(() => new RawTree({ apiKey: "" })).toThrow("apiKey");
   });
 
+  it("keeps the cluster status, readiness and actions independent", async () => {
+    const status = {
+      phase: "degraded",
+      label: "Degraded",
+      ready: true,
+      severity: "warning",
+      message: "Ingestion is temporarily unavailable.",
+    };
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
+      jsonResponse({ clusters: [{ status, can_pause: false, can_resume: false, can_delete: true }] }),
+    );
+    const rawtree = new RawTree({ apiKey: "rw_test", fetch: fetchMock });
+
+    const { clusters } = await rawtree.clusters.list();
+
+    expect(clusters[0]?.status).toEqual(status);
+    expect(clusters[0]?.can_pause).toBe(false);
+    expect(clusters[0]?.can_delete).toBe(true);
+    expectTypeOf<(typeof clusters)[number]["status"]["severity"]>().toEqualTypeOf<
+      "success" | "info" | "warning" | "error" | "neutral"
+    >();
+  });
+
   it("executes typed queries", async () => {
     const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
       jsonResponse({
