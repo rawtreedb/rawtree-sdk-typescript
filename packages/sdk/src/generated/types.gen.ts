@@ -60,6 +60,7 @@ export type ClusterItem = {
     resources?: null | ClusterResources;
     can_pause: boolean;
     can_resume: boolean;
+    can_delete: boolean;
     s3_storage?: null | S3StorageMetadata;
     s3_storage_access?: null | S3StorageAccess;
     idle_timeout_minutes: number;
@@ -69,9 +70,14 @@ export type ClusterLifecyclePhase = 'provisioning' | 'routing' | 'pausing' | 're
 
 export type ClusterLifecycleStatus = {
     phase: ClusterLifecyclePhase;
+    /**
+     * Database readiness, independent of lifecycle permissions.
+     */
     ready: boolean;
     label: string;
     message?: string | null;
+    severity: ClusterStatusSeverity;
+    setup_step?: null | ClusterSetupStep;
 };
 
 export type ClusterResourceSize = {
@@ -87,6 +93,10 @@ export type ClusterResources = {
     minimum_size?: null | ClusterResourceSize;
     maximum_size?: null | ClusterResourceSize;
 };
+
+export type ClusterSetupStep = 'preparing' | 'configuring' | 'starting' | 'connecting';
+
+export type ClusterStatusSeverity = 'success' | 'info' | 'warning' | 'error' | 'neutral';
 
 export type ColumnInfo = {
     name: string;
