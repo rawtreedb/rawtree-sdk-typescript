@@ -93,6 +93,50 @@ export type ColumnInfo = {
     type: string;
 };
 
+export type ConnectorDestination = DestinationSource & {
+    id: string;
+    database: string;
+    table: string;
+};
+
+/**
+ * A connector destination. Its source fields are inline and shaped by the connector's type:
+ * Kafka destinations read named `topics` with an optional `group_id`; Postgres destinations
+ * read named `postgres_tables` and choose whether to copy their existing rows with
+ * `initial_load`; NATS destinations name a `nats_stream` and durable `nats_consumer`; an S3
+ * connector has exactly one destination, which names only its table.
+ * Unknown fields are rejected by the source shapes.
+ */
+export type ConnectorDestinationRequest = DestinationSourceRequest & {
+    id?: string | null;
+    database: string;
+    table: string;
+};
+
+export type ConnectorItem = {
+    id: string;
+    name: string;
+    type: ConnectorType;
+    destinations: Array<ConnectorDestination>;
+    settings: {
+        [key: string]: unknown;
+    };
+    status: ConnectorStatus;
+    credentials_configured: boolean;
+    /**
+     * Postgres connectors only: whether the platform created the replication slot and will
+     * drop it when the connector is deleted.
+     */
+    slot_owned?: boolean | null;
+    revision: number;
+    created_at: string;
+    updated_at: string;
+};
+
+export type ConnectorStatus = 'active' | 'paused';
+
+export type ConnectorType = 'kafka' | 'postgres' | 'nats' | 's3';
+
 export type CreateApiKeyResponse = {
     principal_type: null | PrincipalType;
     principal_id: string | null;
@@ -140,7 +184,7 @@ export type CreateWorkflowRun = {
      * `Nullable` placeholder is NULL; any other omitted placeholder fails the run.
      */
     parameters?: {
-        [key: string]: WorkflowRunParameterValue;
+        [key: string]: QueryParameterValue;
     };
 };
 
@@ -154,6 +198,10 @@ export type DatabaseListItem = {
 };
 
 export type DeleteApiKeyResponse = {
+    deleted: boolean;
+};
+
+export type DeleteConnectorResponse = {
     deleted: boolean;
 };
 
@@ -187,6 +235,54 @@ export type DescribeTableEntity = {
 
 export type DescribeTableResponse = {
     table: DescribeTableEntity;
+};
+
+/**
+ * A saved destination's source. Untagged: the variants share no field names, and the
+ * public API has always sent and returned them inline with the destination. Inline, a
+ * variant's fields must not reuse the destination's `id`, `database` or `table`, which would
+ * hide them (hence `postgres_tables`); the destination tests check every connector type.
+ */
+export type DestinationSource = {
+    nats_stream: string;
+    nats_consumer: string;
+} | {
+    topics: Array<string>;
+    group_id: string;
+} | {
+    /**
+     * Source tables as `schema.table` references.
+     */
+    postgres_tables: Array<string>;
+    /**
+     * Whether the connector copies these tables' existing rows before streaming their
+     * changes. Only possible as the connector creates its replication slot, so destinations
+     * saved before this existed, and destinations added later, stream changes only.
+     */
+    initial_load?: boolean;
+} | {
+    [key: string]: unknown;
+};
+
+/**
+ * A source as requested. Kafka may omit `group_id`: a new destination gets a generated
+ * one and an existing destination keeps its own.
+ */
+export type DestinationSourceRequest = {
+    nats_stream: string;
+    nats_consumer: string;
+} | {
+    topics: Array<string>;
+    group_id?: string | null;
+} | {
+    postgres_tables: Array<string>;
+    /**
+     * Defaults to true for a new connector's destinations and to the saved value for
+     * existing ones; a destination added to an existing connector cannot ask for it.
+     */
+    initial_load?: boolean | null;
+} | {
+    [key: string]: unknown;
 };
 
 export type EffectiveTableSetting = {
@@ -287,6 +383,14 @@ export type ListClustersResponse = {
     clusters: Array<ClusterItem>;
 };
 
+export type ListConnectorsResponse = {
+    connectors: Array<ConnectorItem>;
+    /**
+     * Connector types that can be created in this environment.
+     */
+    available_types: Array<ConnectorType>;
+};
+
 export type ListDatabasesResponse = {
     databases: Array<DatabaseListItem>;
 };
@@ -379,6 +483,15 @@ export type LogEntry = {
     request_body: string;
 };
 
+export type LoginMethod = 'email' | 'sso';
+
+export type LoginMethodsResponse = {
+    /**
+     * Ordered sign-in methods, with the preferred method first.
+     */
+    methods: Array<LoginMethod>;
+};
+
 export type LogsResponse = {
     logs: Array<LogEntry>;
     has_more: boolean;
@@ -402,6 +515,11 @@ export type PrincipalType = 'user' | 'service_account';
 export type QueryFormatResponse = {
     formatted: string;
 };
+
+/**
+ * A string, number, or boolean. Send arrays, maps, and values that do not fit a JSON number as strings in the type's text form, such as ['a','b'].
+ */
+export type QueryParameterValue = string | number | boolean;
 
 export type QueryResponse = {
     meta: Array<QueryResponseColumnMeta>;
@@ -433,6 +551,54 @@ export type QueryResponseStatistics = {
 export type S3AccessVerification = {
     verified: boolean;
     message: string;
+};
+
+/**
+ * IAM documents for granting an S3 connector read access to its bucket.
+ */
+export type S3ConnectorAwsPolicies = {
+    /**
+     * Read-only permissions, plus bucket notification management, to attach to the role.
+     */
+    access_policy: {
+        [key: string]: unknown;
+    };
+    role_trust: S3ConnectorRoleTrust;
+    /**
+     * Tags the customer's role must carry, all of them, or RawTree cannot assume it:
+     * `rawtree.com/cluster` names the cluster whose RawTree servers may assume the role,
+     * and BYOC deployments also require `RawTreeS3Access`.
+     */
+    required_role_tags: Array<S3ConnectorRoleTag>;
+};
+
+/**
+ * An IAM tag, as a key and value to set on the customer's role.
+ */
+export type S3ConnectorRoleTag = {
+    key: string;
+    value: string;
+};
+
+export type S3ConnectorRoleTrust = {
+    /**
+     * The organization cluster's IAM role. Its RawTree server assumes the role to read files.
+     */
+    cluster_role_arn: string;
+    /**
+     * RawTree's backend IAM role. It assumes the role to manage bucket notifications.
+     */
+    backend_role_arn: string;
+    /**
+     * The organization's external ID, the same for all of its S3 connectors.
+     */
+    external_id: string;
+    /**
+     * Trust policy for the role.
+     */
+    trust_policy: {
+        [key: string]: unknown;
+    };
 };
 
 export type S3StorageAccess = {
@@ -590,7 +756,10 @@ export type SplCapabilitiesResponse = {
 export type SplCapabilityLimits = {
     max_pipeline_stages: number;
     max_result_rows: number;
-    max_head_rows: number;
+    /**
+     * Null when head accepts a positive integer without a separate application limit.
+     */
+    max_head_rows?: number | null;
 };
 
 export type SplCommandCapability = {
@@ -599,7 +768,7 @@ export type SplCommandCapability = {
     syntax: string;
 };
 
-export type SplCommandPosition = 'first_stage' | 'pipeline';
+export type SplCommandPosition = 'first_stage' | 'last_stage' | 'pipeline';
 
 export type SplFieldArgument = 'none' | 'optional' | 'required';
 
@@ -625,6 +794,10 @@ export type SplFunctionCapability = {
     syntax: string;
     field_argument: SplFieldArgument;
     arity?: number | null;
+    /**
+     * Aggregate functions list their accepting commands. Eval functions share expression syntax.
+     */
+    commands?: Array<string>;
 };
 
 export type SplFunctionKind = 'aggregate' | 'eval';
@@ -643,6 +816,7 @@ export type SplSearchDataset = {
 };
 
 export type SplSearchResponse = {
+    sid?: string | null;
     result_format?: null | SplResultFormat;
     meta: Array<QueryResponseColumnMeta>;
     data: Array<unknown>;
@@ -789,6 +963,7 @@ export type WorkflowLog = {
     status_code?: number | null;
     error_code?: string | null;
     error_message?: string | null;
+    error_hint?: string | null;
     duration_ms?: number | null;
     match_count?: number | null;
     read_rows?: number | null;
@@ -829,12 +1004,26 @@ export type WorkflowRun = {
     parameters: {
         [key: string]: string;
     };
+    error?: null | WorkflowRunError;
 };
 
 /**
- * A string, number, or boolean. Send arrays, maps, and values that do not fit a JSON number as strings in the type's text form, such as ['a','b'].
+ * The error that ended a run's evaluation.
  */
-export type WorkflowRunParameterValue = string | number | boolean;
+export type WorkflowRunError = {
+    /**
+     * Stable code, for example `query_failed`.
+     */
+    code: string;
+    /**
+     * The database error when the query failed. Null for other codes.
+     */
+    message?: string | null;
+    /**
+     * How to fix the query, when the error has a known fix.
+     */
+    hint?: string | null;
+};
 
 export type WorkflowRunSource = 'manual';
 
@@ -957,6 +1146,73 @@ export type ApiKeysDeleteResponses = {
 
 export type ApiKeysDeleteResponse = ApiKeysDeleteResponses[keyof ApiKeysDeleteResponses];
 
+export type AuthLoginMethodsData = {
+    body: {
+        /**
+         * Work email address, for example "user@example.com".
+         */
+        email: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/auth/login-methods';
+};
+
+export type AuthLoginMethodsErrors = {
+    /**
+     * Invalid email address or malformed JSON
+     */
+    400: unknown;
+    /**
+     * Invalid request fields
+     */
+    422: unknown;
+};
+
+export type AuthLoginMethodsResponses = {
+    200: LoginMethodsResponse;
+};
+
+export type AuthLoginMethodsResponse = AuthLoginMethodsResponses[keyof AuthLoginMethodsResponses];
+
+export type AuthSsoCallbackData = {
+    body?: never;
+    path?: never;
+    query?: {
+        code?: string;
+        state?: string;
+        error?: string;
+        error_description?: string;
+    };
+    url: '/v1/auth/sso/callback';
+};
+
+export type AuthSsoCallbackErrors = {
+    /**
+     * SAML disabled
+     */
+    404: unknown;
+};
+
+export type AuthSsoStartData = {
+    body?: never;
+    path?: never;
+    query: {
+        email: string;
+        redirect_to?: string;
+        organization_invite_token?: string;
+        signup_context?: string;
+    };
+    url: '/v1/auth/sso/start';
+};
+
+export type AuthSsoStartErrors = {
+    /**
+     * SAML disabled
+     */
+    404: unknown;
+};
+
 export type ClustersListData = {
     body?: never;
     path?: never;
@@ -977,6 +1233,209 @@ export type ClustersListResponses = {
 };
 
 export type ClustersListResponse = ClustersListResponses[keyof ClustersListResponses];
+
+export type ConnectorsListData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/v1/connectors';
+};
+
+export type ConnectorsListErrors = {
+    400: ErrorResponse;
+    401: ErrorResponse;
+    403: ErrorResponse;
+    503: ErrorResponse;
+};
+
+export type ConnectorsListError = ConnectorsListErrors[keyof ConnectorsListErrors];
+
+export type ConnectorsListResponses = {
+    200: ListConnectorsResponse;
+};
+
+export type ConnectorsListResponse = ConnectorsListResponses[keyof ConnectorsListResponses];
+
+export type ConnectorsCreateData = {
+    body: {
+        name: string;
+        type: ConnectorType;
+        destinations: Array<ConnectorDestinationRequest>;
+        settings: {
+            [key: string]: unknown;
+        };
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/connectors';
+};
+
+export type ConnectorsCreateErrors = {
+    400: ErrorResponse;
+    401: ErrorResponse;
+    403: ErrorResponse;
+    409: ErrorResponse;
+    422: ErrorResponse;
+    503: ErrorResponse;
+};
+
+export type ConnectorsCreateError = ConnectorsCreateErrors[keyof ConnectorsCreateErrors];
+
+export type ConnectorsCreateResponses = {
+    201: ConnectorItem;
+};
+
+export type ConnectorsCreateResponse = ConnectorsCreateResponses[keyof ConnectorsCreateResponses];
+
+export type ConnectorsAwsIamPoliciesRenderData = {
+    /**
+     * Where an S3 connector will read, to render the IAM policies it needs before
+     * it exists. The bucket must be in the deployment's AWS region.
+     */
+    body: {
+        /**
+         * `s3://bucket/key-pattern`, as in the connector's settings.
+         */
+        bucket_uri: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/v1/connectors/s3/aws-iam-policies';
+};
+
+export type ConnectorsAwsIamPoliciesRenderErrors = {
+    400: ErrorResponse;
+    409: ErrorResponse;
+    503: ErrorResponse;
+};
+
+export type ConnectorsAwsIamPoliciesRenderError = ConnectorsAwsIamPoliciesRenderErrors[keyof ConnectorsAwsIamPoliciesRenderErrors];
+
+export type ConnectorsAwsIamPoliciesRenderResponses = {
+    200: S3ConnectorAwsPolicies;
+};
+
+export type ConnectorsAwsIamPoliciesRenderResponse = ConnectorsAwsIamPoliciesRenderResponses[keyof ConnectorsAwsIamPoliciesRenderResponses];
+
+export type ConnectorsDeleteData = {
+    body?: never;
+    path: {
+        /**
+         * Connector ID
+         */
+        connector_id: string;
+    };
+    query?: never;
+    url: '/v1/connectors/{connector_id}';
+};
+
+export type ConnectorsDeleteErrors = {
+    403: ErrorResponse;
+    404: ErrorResponse;
+    503: ErrorResponse;
+};
+
+export type ConnectorsDeleteError = ConnectorsDeleteErrors[keyof ConnectorsDeleteErrors];
+
+export type ConnectorsDeleteResponses = {
+    200: DeleteConnectorResponse;
+};
+
+export type ConnectorsDeleteResponse = ConnectorsDeleteResponses[keyof ConnectorsDeleteResponses];
+
+export type ConnectorsGetData = {
+    body?: never;
+    path: {
+        /**
+         * Connector ID
+         */
+        connector_id: string;
+    };
+    query?: never;
+    url: '/v1/connectors/{connector_id}';
+};
+
+export type ConnectorsGetErrors = {
+    404: ErrorResponse;
+    503: ErrorResponse;
+};
+
+export type ConnectorsGetError = ConnectorsGetErrors[keyof ConnectorsGetErrors];
+
+export type ConnectorsGetResponses = {
+    200: ConnectorItem;
+};
+
+export type ConnectorsGetResponse = ConnectorsGetResponses[keyof ConnectorsGetResponses];
+
+export type ConnectorsUpdateData = {
+    body: {
+        name?: string | null;
+        /**
+         * Not supported for S3 connectors.
+         */
+        destinations?: Array<ConnectorDestinationRequest> | null;
+        /**
+         * Not supported for S3 connectors.
+         */
+        settings?: {
+            [key: string]: unknown;
+        } | null;
+        status?: null | ConnectorStatus;
+    };
+    path: {
+        /**
+         * Connector ID
+         */
+        connector_id: string;
+    };
+    query?: never;
+    url: '/v1/connectors/{connector_id}';
+};
+
+export type ConnectorsUpdateErrors = {
+    400: ErrorResponse;
+    403: ErrorResponse;
+    404: ErrorResponse;
+    409: ErrorResponse;
+    422: ErrorResponse;
+    503: ErrorResponse;
+};
+
+export type ConnectorsUpdateError = ConnectorsUpdateErrors[keyof ConnectorsUpdateErrors];
+
+export type ConnectorsUpdateResponses = {
+    200: ConnectorItem;
+};
+
+export type ConnectorsUpdateResponse = ConnectorsUpdateResponses[keyof ConnectorsUpdateResponses];
+
+export type ConnectorsAwsIamPoliciesGetData = {
+    body?: never;
+    path: {
+        /**
+         * Connector ID
+         */
+        connector_id: string;
+    };
+    query?: never;
+    url: '/v1/connectors/{connector_id}/aws-iam-policies';
+};
+
+export type ConnectorsAwsIamPoliciesGetErrors = {
+    400: ErrorResponse;
+    404: ErrorResponse;
+    409: ErrorResponse;
+    503: ErrorResponse;
+};
+
+export type ConnectorsAwsIamPoliciesGetError = ConnectorsAwsIamPoliciesGetErrors[keyof ConnectorsAwsIamPoliciesGetErrors];
+
+export type ConnectorsAwsIamPoliciesGetResponses = {
+    200: S3ConnectorAwsPolicies;
+};
+
+export type ConnectorsAwsIamPoliciesGetResponse = ConnectorsAwsIamPoliciesGetResponses[keyof ConnectorsAwsIamPoliciesGetResponses];
 
 export type DatabasesListData = {
     body?: never;
@@ -1353,6 +1812,12 @@ export type QueryRunReadOnlyData = {
          * Database to use. Defaults to the API key's database, or default for user sessions and OAuth tokens.
          */
         database?: string;
+        /**
+         * Values for the SQL's `{name:Type}` placeholders, sent as one URL parameter per placeholder name: `n=21` or `param_n=21` sets `{n:UInt32}`. Not a literal `parameters` URL parameter.
+         */
+        parameters?: {
+            [key: string]: QueryParameterValue;
+        };
     };
     url: '/v1/query';
 };
@@ -1391,6 +1856,14 @@ export type QueryRunData = {
          * are reported in the body and clients must consume the complete stream.
          */
         format?: string | null;
+        /**
+         * Values for the SQL's `{name:Type}` placeholders, keyed by name. Only read
+         * queries and INSERT ... SELECT accept parameters. RawTree parses each value
+         * as the placeholder's type; an omitted `Nullable` placeholder is NULL.
+         */
+        parameters?: {
+            [key: string]: QueryParameterValue;
+        };
     };
     path?: never;
     query?: {
@@ -1498,6 +1971,11 @@ export type SplSearchData = {
         latest?: string | null;
         include_field_statistics?: boolean;
         stream_progress?: boolean;
+        allow_lookup_write?: boolean;
+        /**
+         * Retain the complete result and return a search job ID for loadjob.
+         */
+        retain_results?: boolean;
     };
     path?: never;
     query?: never;
@@ -1508,10 +1986,13 @@ export type SplSearchErrors = {
     400: ErrorResponse;
     401: ErrorResponse;
     403: ErrorResponse;
+    404: ErrorResponse;
     408: ErrorResponse;
+    409: ErrorResponse;
     413: ErrorResponse;
     422: ErrorResponse;
     429: ErrorResponse;
+    503: ErrorResponse;
 };
 
 export type SplSearchError = SplSearchErrors[keyof SplSearchErrors];
@@ -1718,6 +2199,12 @@ export type TablesInsertData = {
     } | Array<{
         [key: string]: unknown;
     }>;
+    headers?: {
+        /**
+         * For JSON body inserts without transform or url, omit this header for uncompressed data, or send exactly one identity or gzip value. Accepted tokens are case-insensitive. Empty values, unsupported encodings, comma-separated lists, and repeated headers return 415 with an empty body before the upload is forwarded.
+         */
+        'Content-Encoding'?: string;
+    };
     path: {
         /**
          * Table name
@@ -1761,6 +2248,10 @@ export type TablesInsertErrors = {
     400: ErrorResponse;
     401: ErrorResponse;
     413: ErrorResponse;
+    /**
+     * Unsupported Content-Encoding for a JSON body insert without transform or url. Admission rejects the request before forwarding the upload. The response body is empty; it is not an ErrorResponse JSON object.
+     */
+    415: unknown;
     429: ErrorResponse;
 };
 
