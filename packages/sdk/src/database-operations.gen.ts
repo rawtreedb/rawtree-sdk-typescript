@@ -7,7 +7,6 @@ export const databaseOperations: ReadonlySet<string> = new Set([
   "GET /v1/query",
   "POST /v1/query",
   "GET /v1/tables",
-  "POST /v1/tables",
   "GET /v1/tables/{table}",
   "POST /v1/tables/{table}",
   "DELETE /v1/tables/{table}",
