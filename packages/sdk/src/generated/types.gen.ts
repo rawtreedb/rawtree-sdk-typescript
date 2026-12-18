@@ -172,6 +172,10 @@ export type CreateDatabaseResponse = {
 export type CreateTableResponse = {
     database: string;
     table: string;
+    /**
+     * Declared JSON paths and types. Omitted when no paths were declared.
+     */
+    columns?: Array<ColumnInfo>;
     storage: TableStorageResponse;
     sorting_key: string;
     /**
@@ -2040,10 +2044,19 @@ export type TablesListResponse = TablesListResponses[keyof TablesListResponses];
 export type TablesCreateData = {
     body: {
         /**
+         * Database to use. Defaults to the API key's database or default for user sessions and OAuth.
+         */
+        database?: string | null;
+        /**
          * Table name in the selected database. The table uses the database's
          * customer-owned S3 storage when configured, then the cluster default.
          */
         name: string;
+        /**
+         * Typed JSON paths in declaration order. Names must be unique.
+         * Other paths remain dynamic. Requires default storage.
+         */
+        columns?: Array<ColumnInfo>;
         /**
          * Optional comma-separated SQL sorting expressions. Omit it, or send an empty string,
          * to let the table pick a key per part from the ingested data.
@@ -2061,12 +2074,7 @@ export type TablesCreateData = {
         };
     };
     path?: never;
-    query?: {
-        /**
-         * Database to use. Defaults to the API key's database, or default for user sessions and OAuth tokens.
-         */
-        database?: string;
-    };
+    query?: never;
     url: '/v1/tables';
 };
 
